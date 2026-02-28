@@ -1,0 +1,39 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // Bisa diganti "mysql" kalau lu pakai MySQL
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[] // Relasi One-to-Many ke tabel Transaction
+}
+
+model Transaction {
+  id              Int               @id @default(autoincrement())
+  userId          Int
+  user            User              @relation(fields: [userId], references: [id])
+  transactionDate DateTime          @default(now())
+  totalAmount     Int               // Pakai integer biar gampang ngitung Rupiah
+  createdAt       DateTime          @default(now())
+  items           TransactionItem[] // Relasi One-to-Many ke detail barang
+}
+
+model TransactionItem {
+  id            Int         @id @default(autoincrement())
+  transactionId Int
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  itemName      String
+  category      String
+  quantity      Int
+  pricePerItem  Int
+  subtotal      Int
+}
